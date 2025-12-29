@@ -1,25 +1,59 @@
-import { useState } from 'react';
-import { Card, Form, Input, Button, Select, message, Space, Table, Tag } from 'antd';
+import { useState, useEffect } from 'react';
+import { Card, Form, Input, Button, message, Space, Alert, Tag } from 'antd';
+import { useLocation } from 'react-router-dom';
+import { CreditCardOutlined, LockOutlined, CalendarOutlined } from '@ant-design/icons';
 import apiClient from '../services/apiClient';
 
-const { Option } = Select;
-
-interface Payment {
-  id: string;
+interface PaymentData {
   bookingId: string;
   cardNumber: string;
-  status: string;
-  provider: string;
-  createdAt: string;
+  cvv: string;
+  expiryDate: string;
 }
 
 const PaymentPage = () => {
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
-  const [payments, setPayments] = useState<Payment[]>([]);
+  const [paymentStatus, setPaymentStatus] = useState<string | null>(null);
+  const location = useLocation();
+  const bookingId = location.state?.bookingId;
 
-  const onFinish = async (values: any) => {
+  useEffect(() => {
+    if (bookingId) {
+      form.setFieldsValue({ bookingId });
+    }
+  }, [bookingId, form]);
+
+  const fillTestDataSuccess = () => {
+    form.setFieldsValue({
+      bookingId: bookingId || 'booking-123',
+      cardNumber: '4111111111111111',
+      cvv: '123',
+      expiryDate: '12/25',
+    });
+  };
+
+  const fillTestDataFailed = () => {
+    form.setFieldsValue({
+      bookingId: bookingId || 'booking-123',
+      cardNumber: '4111111111110000',
+      cvv: '123',
+      expiryDate: '12/25',
+    });
+  };
+
+  const fillTestDataPending = () => {
+    form.setFieldsValue({
+      bookingId: bookingId || 'booking-123',
+      cardNumber: '4111111111119999',
+      cvv: '123',
+      expiryDate: '12/25',
+    });
+  };
+
+  const onFinish = async (values: PaymentData) => {
     setLoading(true);
+    setPaymentStatus(null);
     try {
       const response = await apiClient.post('/api/payments', {
         bookingId: values.bookingId,
@@ -27,75 +61,107 @@ const PaymentPage = () => {
         cvv: values.cvv,
         expiryDate: values.expiryDate,
       });
-      message.success(`Платеж создан: ${response.data.id}, статус: ${response.data.status}`);
-      form.resetFields();
-      loadPayments();
+
+      const status = response.data.status;
+      setPaymentStatus(status);
+
+      if (status === 'SUCCESS') {
+        message.success(`Платеж успешно создан! ID: ${response.data.id}`);
+      } else if (status === 'PENDING') {
+        message.warning(`Платеж обрабатывается. ID: ${response.data.id}`);
+      } else {
+        message.error(`Платеж отклонен. ID: ${response.data.id}`);
+      }
     } catch (error: any) {
       message.error(error.response?.data?.message || 'Ошибка создания платежа');
+      setPaymentStatus('FAILED');
     } finally {
       setLoading(false);
     }
   };
 
-  const loadPayments = async () => {
-    try {
-      const response = await apiClient.get('/api/payments');
-      setPayments(response.data);
-    } catch (error: any) {
-      message.error('Ошибка загрузки платежей');
-    }
-  };
+  const getStatusAlert = () => {
+    if (!paymentStatus) return null;
 
-  const getStatusColor = (status: string) => {
-    switch (status) {
-      case 'SUCCESS': return 'green';
-      case 'FAILED': return 'red';
-      case 'PENDING': return 'orange';
-      default: return 'default';
-    }
-  };
+    const statusConfig = {
+      SUCCESS: { type: 'success' as const, message: 'Платеж успешно обработан!' },
+      PENDING: { type: 'warning' as const, message: 'Платеж в процессе обработки...' },
+      FAILED: { type: 'error' as const, message: 'Платеж отклонен!' },
+    };
 
-  const columns = [
-    { title: 'ID', dataIndex: 'id', key: 'id' },
-    { title: 'Booking ID', dataIndex: 'bookingId', key: 'bookingId' },
-    { title: 'Карта', dataIndex: 'cardNumber', key: 'cardNumber' },
-    {
-      title: 'Статус',
-      dataIndex: 'status',
-      key: 'status',
-      render: (status: string) => <Tag color={getStatusColor(status)}>{status}</Tag>
-    },
-    { title: 'Провайдер', dataIndex: 'provider', key: 'provider' },
-    { title: 'Создано', dataIndex: 'createdAt', key: 'createdAt' },
-  ];
+    const config = statusConfig[paymentStatus as keyof typeof statusConfig];
+    return config ? <Alert type={config.type} message={config.message} showIcon style={{ marginBottom: 16 }} /> : null;
+  };
 
   return (
-    <Space direction="vertical" size="large" style={{ width: '100%' }}>
-      <Card title="Создать платеж">
+    <div style={{
+      display: 'flex',
+      justifyContent: 'center',
+      alignItems: 'center',
+      minHeight: 'calc(100vh - 150px)',
+    }}>
+      <Card
+        title="Шаг 2: Оплата бронирования"
+        style={{ width: 600, boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
+      >
+        {getStatusAlert()}
+
+        <Alert
+          message="Подсказка по тестовым картам"
+          description={
+            <div>
+              <div>Карты, заканчивающиеся на <Tag color="red">0000</Tag> - отклонятся</div>
+              <div>Карты, заканчивающиеся на <Tag color="orange">9999</Tag> - в обработке (PENDING)</div>
+              <div>Остальные карты - <Tag color="green">успешные (SUCCESS)</Tag></div>
+            </div>
+          }
+          type="info"
+          style={{ marginBottom: 16 }}
+        />
+
         <Form form={form} layout="vertical" onFinish={onFinish}>
           <Form.Item
             label="Booking ID"
             name="bookingId"
             rules={[{ required: true, message: 'Введите Booking ID' }]}
           >
-            <Input placeholder="booking-id-123" />
+            <Input
+              placeholder="booking-id-123"
+              size="large"
+              disabled={!!bookingId}
+            />
           </Form.Item>
 
           <Form.Item
             label="Номер карты"
             name="cardNumber"
-            rules={[{ required: true, message: 'Введите номер карты' }]}
-            extra="Карты на 0000 - отклонятся, на 9999 - PENDING, остальные - SUCCESS"
+            rules={[
+              { required: true, message: 'Введите номер карты' },
+              { len: 16, message: 'Номер карты должен содержать 16 цифр' }
+            ]}
           >
-            <Input placeholder="4111111111111111" maxLength={16} />
+            <Input
+              prefix={<CreditCardOutlined />}
+              placeholder="4111111111111111"
+              maxLength={16}
+              size="large"
+            />
           </Form.Item>
 
           <Form.Item
             label="CVV"
             name="cvv"
-            rules={[{ required: true, message: 'Введите CVV' }]}
+            rules={[
+              { required: true, message: 'Введите CVV' },
+              { len: 3, message: 'CVV должен содержать 3 цифры' }
+            ]}
           >
-            <Input placeholder="123" maxLength={3} />
+            <Input
+              prefix={<LockOutlined />}
+              placeholder="123"
+              maxLength={3}
+              size="large"
+            />
           </Form.Item>
 
           <Form.Item
@@ -103,24 +169,33 @@ const PaymentPage = () => {
             name="expiryDate"
             rules={[{ required: true, message: 'Введите срок действия' }]}
           >
-            <Input placeholder="12/25" />
+            <Input
+              prefix={<CalendarOutlined />}
+              placeholder="12/25"
+              size="large"
+            />
           </Form.Item>
 
-          <Form.Item>
-            <Button type="primary" htmlType="submit" loading={loading}>
-              Создать платеж
+          <Space direction="vertical" style={{ width: '100%' }}>
+            <Button type="primary" htmlType="submit" loading={loading} block size="large">
+              Оплатить
             </Button>
-          </Form.Item>
+
+            <Space.Compact style={{ width: '100%' }}>
+              <Button onClick={fillTestDataSuccess} style={{ flex: 1 }}>
+                Успешная карта
+              </Button>
+              <Button onClick={fillTestDataPending} style={{ flex: 1 }}>
+                Pending карта
+              </Button>
+              <Button onClick={fillTestDataFailed} style={{ flex: 1 }}>
+                Отклоненная карта
+              </Button>
+            </Space.Compact>
+          </Space>
         </Form>
       </Card>
-
-      <Card
-        title="Список платежей"
-        extra={<Button onClick={loadPayments}>Обновить</Button>}
-      >
-        <Table dataSource={payments} columns={columns} rowKey="id" />
-      </Card>
-    </Space>
+    </div>
   );
 };
 

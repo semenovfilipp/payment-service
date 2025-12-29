@@ -12,11 +12,15 @@ import javax.crypto.SecretKey
 @Service
 class JwtService {
 
+    companion object{
+        private const val HOURS_24 = 86_400_000L
+    }
+
     @Value("\${jwt.secret}")
     private lateinit var secret: String
 
     @Value("\${jwt.expiration}")
-    private var expiration: Long = 86400000 // 24 hours default
+    private var expiration: Long = HOURS_24
 
     private fun getSigningKey(): SecretKey {
         return Keys.hmacShaKeyFor(secret.toByteArray())

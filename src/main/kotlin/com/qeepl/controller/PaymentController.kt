@@ -1,7 +1,7 @@
 package com.qeepl.controller
 
 import com.qeepl.dto.PaymentRequest
-import com.qeepl.dto.PaymentResponse
+import com.qeepl.dto.PaymentResponseDto
 import com.qeepl.service.PaymentService
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
@@ -30,7 +30,7 @@ class PaymentController(
         @Parameter(description = "Страна для выбора платежного провайдера (RU или другие)")
         @RequestParam(defaultValue = "US") country: String,
         authentication: Authentication
-    ): ResponseEntity<PaymentResponse> {
+    ): ResponseEntity<PaymentResponseDto> {
         val response = paymentService.processPayment(request, country)
         return ResponseEntity(response, HttpStatus.CREATED)
     }

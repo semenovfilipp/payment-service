@@ -1,31 +1,41 @@
 import { useState } from 'react';
-import { Card, Form, Input, Button, InputNumber, Select, message, Space, Table } from 'antd';
+import { Card, Form, Input, Button, InputNumber, Select, message, Space } from 'antd';
+import { useNavigate } from 'react-router-dom';
 import apiClient from '../services/apiClient';
 
 const { Option } = Select;
 
-interface Booking {
-  id: string;
+interface BookingData {
   userId: string;
   itemId: string;
   amount: number;
   currency: string;
-  status: string;
-  createdAt: string;
 }
 
 const BookingPage = () => {
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
-  const [bookings, setBookings] = useState<Booking[]>([]);
+  const navigate = useNavigate();
 
-  const onFinish = async (values: any) => {
+  const fillTestData = () => {
+    form.setFieldsValue({
+      userId: 'user123',
+      itemId: 'item456',
+      amount: 1500,
+      currency: 'RUB',
+    });
+  };
+
+  const onFinish = async (values: BookingData) => {
     setLoading(true);
     try {
       const response = await apiClient.post('/api/bookings', values);
-      message.success(`Бронирование создано: ${response.data.id}`);
-      form.resetFields();
-      loadBookings();
+      const bookingId = response.data.id;
+      message.success(`Бронирование создано: ${bookingId}`);
+
+      setTimeout(() => {
+        navigate('/payment', { state: { bookingId } });
+      }, 1000);
     } catch (error: any) {
       message.error(error.response?.data?.message || 'Ошибка создания бронирования');
     } finally {
@@ -33,35 +43,24 @@ const BookingPage = () => {
     }
   };
 
-  const loadBookings = async () => {
-    try {
-      const response = await apiClient.get('/api/bookings');
-      setBookings(response.data);
-    } catch (error: any) {
-      message.error('Ошибка загрузки бронирований');
-    }
-  };
-
-  const columns = [
-    { title: 'ID', dataIndex: 'id', key: 'id' },
-    { title: 'User ID', dataIndex: 'userId', key: 'userId' },
-    { title: 'Item ID', dataIndex: 'itemId', key: 'itemId' },
-    { title: 'Сумма', dataIndex: 'amount', key: 'amount' },
-    { title: 'Валюта', dataIndex: 'currency', key: 'currency' },
-    { title: 'Статус', dataIndex: 'status', key: 'status' },
-    { title: 'Создано', dataIndex: 'createdAt', key: 'createdAt' },
-  ];
-
   return (
-    <Space direction="vertical" size="large" style={{ width: '100%' }}>
-      <Card title="Создать бронирование">
+    <div style={{
+      display: 'flex',
+      justifyContent: 'center',
+      alignItems: 'center',
+      minHeight: 'calc(100vh - 150px)',
+    }}>
+      <Card
+        title="Шаг 1: Регистрация бронирования"
+        style={{ width: 600, boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
+      >
         <Form form={form} layout="vertical" onFinish={onFinish}>
           <Form.Item
             label="User ID"
             name="userId"
             rules={[{ required: true, message: 'Введите User ID' }]}
           >
-            <Input placeholder="user123" />
+            <Input placeholder="user123" size="large" />
           </Form.Item>
 
           <Form.Item
@@ -69,7 +68,7 @@ const BookingPage = () => {
             name="itemId"
             rules={[{ required: true, message: 'Введите Item ID' }]}
           >
-            <Input placeholder="item456" />
+            <Input placeholder="item456" size="large" />
           </Form.Item>
 
           <Form.Item
@@ -77,7 +76,7 @@ const BookingPage = () => {
             name="amount"
             rules={[{ required: true, message: 'Введите сумму' }]}
           >
-            <InputNumber min={0} style={{ width: '100%' }} />
+            <InputNumber min={0} style={{ width: '100%' }} size="large" />
           </Form.Item>
 
           <Form.Item
@@ -86,28 +85,25 @@ const BookingPage = () => {
             rules={[{ required: true, message: 'Выберите валюту' }]}
             initialValue="RUB"
           >
-            <Select>
+            <Select size="large">
               <Option value="RUB">RUB</Option>
               <Option value="USD">USD</Option>
               <Option value="EUR">EUR</Option>
             </Select>
           </Form.Item>
 
-          <Form.Item>
-            <Button type="primary" htmlType="submit" loading={loading}>
-              Создать бронирование
+          <Space direction="vertical" style={{ width: '100%' }}>
+            <Button type="primary" htmlType="submit" loading={loading} block size="large">
+              Перейти к оплате
             </Button>
-          </Form.Item>
+
+            <Button onClick={fillTestData} block>
+              Заполнить тестовыми данными
+            </Button>
+          </Space>
         </Form>
       </Card>
-
-      <Card
-        title="Список бронирований"
-        extra={<Button onClick={loadBookings}>Обновить</Button>}
-      >
-        <Table dataSource={bookings} columns={columns} rowKey="id" />
-      </Card>
-    </Space>
+    </div>
   );
 };
 

@@ -1,7 +1,8 @@
 package com.qeepl.service
 
 import com.qeepl.dto.PaymentRequest
-import com.qeepl.dto.PaymentResponse
+import com.qeepl.dto.PaymentResponseDto
+import com.qeepl.dto.toDto
 import com.qeepl.exception.BookingAlreadyPaidException
 import com.qeepl.exception.BookingCanceledException
 import com.qeepl.exception.BookingNotFoundException
@@ -32,7 +33,7 @@ class PaymentService(
     }
 
     @Transactional
-    fun processPayment(request: PaymentRequest, country: String): PaymentResponse {
+    fun processPayment(request: PaymentRequest, country: String): PaymentResponseDto {
         logger.info("Processing payment for token: ${request.token}")
 
         val booking = bookingRepository.findByToken(request.token)
@@ -74,15 +75,15 @@ class PaymentService(
             logger.info("Booking marked as PAID")
         }
 
-        return mapToResponse(savedPayment)
+        return savedPayment.toDto()
     }
 
-    fun getAllPayments(): List<PaymentResponse> {
-        return paymentRepository.findAll().map { mapToResponse(it) }
+    fun getAllPayments(): List<PaymentResponseDto> {
+        return paymentRepository.findAll().map { it.toDto()}
     }
 
-    fun getPaymentByBookingId(bookingId: String): PaymentResponse? {
-        return paymentRepository.findByBookingId(bookingId)?.let { mapToResponse(it) }
+    fun getPaymentByBookingId(bookingId: String): PaymentResponseDto? {
+        return paymentRepository.findByBookingId(bookingId)?.let { it.toDto() }
     }
 
     @Transactional
@@ -157,19 +158,5 @@ class PaymentService(
         } else {
             cardNumber
         }
-    }
-
-    private fun mapToResponse(payment: Payment): PaymentResponse {
-        return PaymentResponse(
-            id = payment.id ?: error("Payment ID cannot be null after save"),
-            bookingId = payment.bookingId,
-            amount = payment.amount,
-            currency = payment.currency,
-            status = payment.status,
-            providerName = payment.providerName,
-            transactionId = payment.providerTransactionId,
-            errorMessage = payment.errorMessage,
-            createdAt = payment.createdAt
-        )
     }
 }
