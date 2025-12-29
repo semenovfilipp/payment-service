@@ -50,6 +50,14 @@ class OpenAPIConfig {
                             .scheme("basic")
                             .description("HTTP Basic Authentication")
                     )
+                    .addSecuritySchemes(
+                        "bearerAuth",
+                        SecurityScheme()
+                            .type(SecurityScheme.Type.HTTP)
+                            .scheme("bearer")
+                            .bearerFormat("JWT")
+                            .description("JWT Bearer Token Authentication")
+                    )
             )
     }
 }

@@ -13,7 +13,6 @@ import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 
-// TODO Добавить JWT надо проверку, а то не работает и не понятно как ты будешь не давать доступ к другим урлам дургим пользователям
 // TODO почему мы возвращаем ResponseEntity а не какие-то toDto мапперы? Вот пример /home/f-semenov/IdeaProjects/act-core/src/main/kotlin/com/activarium/core/endpoints/dto/EventCardDto.kt
 @RestController
 @RequestMapping("/api/admin")

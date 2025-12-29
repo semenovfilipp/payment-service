@@ -4,12 +4,23 @@
 
 ## Технологии
 
+### Backend
 - **Kotlin** 2.1.0
 - **Spring Boot** 3.4.1
 - **MongoDB** - база данных
 - **Spring Security** - аутентификация и авторизация
 - **Spring Scheduling** - фоновые задачи
 - **Swagger/OpenAPI** 3 - документация API
+- **Mongock** - миграции БД
+
+### Frontend
+- **React** 18
+- **TypeScript**
+- **Vite** - сборка
+- **Ant Design** - UI компоненты
+- **Axios** - HTTP клиент
+- **React Router** - роутинг
+- **openapi-typescript-codegen** - генерация API клиента
 
 ## Функциональность
 
@@ -43,9 +54,10 @@
 
 ## Требования
 
-- Java 21
+- Java 17+
 - Maven 3.6+
 - MongoDB 5.0+ (опционально через Docker)
+- Node.js 20+ и npm (опционально, только для разработки фронтенда)
 
 ## Установка и запуск
 
@@ -75,17 +87,47 @@ mvn clean package
 
 ### 4. Запуск приложения
 
+#### Вариант 1: Полная сборка с фронтендом (продакшен)
+
+```bash
+# Сборка backend + frontend
+mvn clean package
+
+# Запуск
+java -jar target/payment-service-1.0-SNAPSHOT.jar
+```
+
+После запуска:
+- Backend API: http://localhost:8080
+- Swagger UI: http://localhost:8080/swagger-ui.html
+- Frontend: http://localhost:8080 (встроен в jar)
+
+#### Вариант 2: Разработка (backend + frontend отдельно)
+
+**Backend:**
 ```bash
 mvn spring-boot:run
 ```
 
-Или запустите jar файл:
-
+**Frontend (в отдельном терминале):**
 ```bash
-java -jar target/payment-service-1.0-SNAPSHOT.jar
+# Установить зависимости
+cd frontend
+npm install
+
+# Скачать OpenAPI спеку и сгенерировать API клиент (backend должен быть запущен)
+cd ..
+./scripts/generate-frontend-api.sh
+
+# Запустить dev сервер
+cd frontend
+npm run dev
 ```
 
-Приложение будет доступно на `http://localhost:8080`
+После запуска:
+- Backend API: http://localhost:8080
+- Swagger UI: http://localhost:8080/swagger-ui.html
+- Frontend (dev): http://localhost:3000
 
 ## API Документация
 
@@ -213,35 +255,101 @@ payment:
     fixed-delay: 300000  # 5 минут
 ```
 
-## Архитектура
+## Скрипты
+
+### `scripts/download-openapi-spec.sh`
+Скачивает OpenAPI спецификацию из запущенного приложения.
+
+```bash
+./scripts/download-openapi-spec.sh
+
+# Или с параметрами
+API_URL=http://localhost:8080 OUTPUT_FILE=./frontend/openapi.json ./scripts/download-openapi-spec.sh
+```
+
+### `scripts/generate-frontend-api.sh`
+Скачивает спеку и генерирует TypeScript клиент для фронтенда.
+
+```bash
+./scripts/generate-frontend-api.sh
+```
+
+## Структура проекта
 
 ```
-src/main/kotlin/com/qeepl/
-├── PaymentServiceApplication.kt    # Главный класс приложения
-├── config/                          # Конфигурация
-│   ├── OpenAPIConfig.kt            # Настройка Swagger
-│   └── SecurityConfig.kt           # Настройка безопасности
-├── controller/                      # REST контроллеры
-│   ├── AdminController.kt          # Административное API
-│   ├── BookingController.kt        # API бронирований
-│   └── PaymentController.kt        # API платежей
-├── dto/                            # Data Transfer Objects
-├── exception/                      # Обработка исключений
-├── model/                          # Модели данных (MongoDB документы)
-│   ├── Booking.kt
-│   ├── Payment.kt
-│   └── *Status.kt
-├── repository/                     # MongoDB репозитории
-├── service/                        # Бизнес-логика
-│   ├── BookingService.kt
-│   ├── PaymentService.kt
-│   ├── PaymentStatusCheckScheduler.kt
-│   └── provider/                   # Платежные провайдеры
-│       ├── PaymentProvider.kt
-│       ├── RussianPaymentProvider.kt
-│       ├── InternationalPaymentProvider.kt
-│       └── PaymentProviderFactory.kt
+payment-service/
+├── src/main/kotlin/com/qeepl/
+│   ├── PaymentServiceApplication.kt    # Главный класс приложения
+│   ├── config/                          # Конфигурация
+│   │   ├── OpenAPIConfig.kt            # Настройка Swagger
+│   │   ├── SecurityConfig.kt           # Настройка безопасности
+│   │   └── MongockConfig.kt            # Настройка Mongock
+│   ├── controller/                      # REST контроллеры
+│   │   ├── AdminController.kt          # Административное API
+│   │   ├── BookingController.kt        # API бронирований
+│   │   └── PaymentController.kt        # API платежей
+│   ├── dto/                            # Data Transfer Objects
+│   ├── migration/                      # Mongock миграции
+│   ├── model/                          # Модели данных (MongoDB документы)
+│   │   ├── Booking.kt
+│   │   ├── Payment.kt
+│   │   └── *Status.kt
+│   ├── repository/                     # MongoDB репозитории
+│   └── service/                        # Бизнес-логика
+│       ├── BookingService.kt
+│       ├── PaymentService.kt
+│       ├── PaymentStatusCheckScheduler.kt
+│       └── provider/                   # Платежные провайдеры
+│           ├── PaymentProvider.kt
+│           ├── RussianPaymentProvider.kt
+│           ├── InternationalPaymentProvider.kt
+│           └── PaymentProviderFactory.kt
+├── frontend/                            # React фронтенд
+│   ├── src/
+│   │   ├── api/                        # Сгенерированный API клиент
+│   │   ├── pages/                      # Страницы приложения
+│   │   │   ├── BookingPage.tsx         # Управление бронированиями
+│   │   │   ├── PaymentPage.tsx         # Управление платежами
+│   │   │   └── AdminPage.tsx           # Админ панель
+│   │   ├── services/                   # API сервисы
+│   │   │   └── apiClient.ts            # Axios клиент
+│   │   ├── App.tsx                     # Главный компонент
+│   │   ├── main.tsx                    # Entry point
+│   │   └── config.ts                   # Конфигурация
+│   ├── package.json
+│   ├── vite.config.ts
+│   └── README.md
+├── scripts/                             # Утилитные скрипты
+│   ├── download-openapi-spec.sh
+│   └── generate-frontend-api.sh
+├── pom.xml
+└── README.md
 ```
+
+## Frontend
+
+Фронтенд построен на React + TypeScript с использованием Ant Design для UI компонентов.
+
+### Страницы
+
+1. **Бронирования (/)** - создание и просмотр бронирований
+2. **Платежи (/payments)** - создание платежей и просмотр истории
+3. **Админ панель (/admin)** - статистика и управление (требует роль ADMIN)
+
+### Разработка фронтенда
+
+См. [frontend/README.md](frontend/README.md) для подробностей.
+
+### Генерация API клиента
+
+API клиент для фронтенда генерируется автоматически из OpenAPI спецификации:
+
+```bash
+# Backend должен быть запущен
+./scripts/generate-frontend-api.sh
+```
+
+Это создаст TypeScript типы и функции для всех API endpoints в `frontend/src/api/`
 
 ## Безопасность
 
