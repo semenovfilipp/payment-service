@@ -1,15 +1,13 @@
 package com.qeepl.service
 
-import org.slf4j.LoggerFactory
+import com.qeepl.utils.WithLogger
 import org.springframework.scheduling.annotation.Scheduled
 import org.springframework.stereotype.Component
 
 @Component
 class PaymentStatusCheckScheduler(
     private val paymentService: PaymentService
-) {
-
-    private val logger = LoggerFactory.getLogger(javaClass)
+) : WithLogger {
 
     @Scheduled(fixedDelayString = "\${payment.scheduler.fixed-delay}")
     fun checkPendingPayments() {

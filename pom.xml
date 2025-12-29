@@ -75,6 +75,7 @@
                 <configuration>
                     <workingDirectory>frontend</workingDirectory>
                     <installDirectory>target</installDirectory>
+                    <skip>true</skip>
                 </configuration>
                 <executions>
                     <!-- Install node and npm -->

@@ -161,7 +161,7 @@ class PaymentService(
 
     private fun mapToResponse(payment: Payment): PaymentResponse {
         return PaymentResponse(
-            id = payment.id!!, // !! убери
+            id = payment.id ?: error("Payment ID cannot be null after save"),
             bookingId = payment.bookingId,
             amount = payment.amount,
             currency = payment.currency,
