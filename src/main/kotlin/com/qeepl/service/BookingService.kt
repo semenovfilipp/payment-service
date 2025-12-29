@@ -17,6 +17,9 @@ import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDateTime
 import java.util.*
 
+
+// TODO Слишком грязный сервис. Тут бы клин код добавить
+// TODO Logger перенеси в отдельный в отдельный интерфейс который ты постаоянно можешь переиспользовать. Вот пример /home/f-semenov/IdeaProjects/act-core/src/main/kotlin/com/activarium/core/utils/WithLogger.kt
 @Service
 class BookingService(
     private val bookingRepository: BookingRepository,
@@ -49,6 +52,7 @@ class BookingService(
     fun getBookingStatus(token: String, userId: String): BookingStatusResponse {
         logger.info("Getting booking status for token: $token")
 
+        // TODO Сообщения ошибок ты бы в саму ошибку закинул, а верхнеуровнево передавал бы только агрументы. А то длинный код получается, хотя по сути токен только передал
         val booking = bookingRepository.findByToken(token)
             .orElseThrow { BookingNotFoundException("Booking not found with token: $token") }
 
@@ -56,6 +60,7 @@ class BookingService(
             throw UnauthorizedException("You are not authorized to view this booking")
         }
 
+        // TODO Вот эти знаки !! вообще никогда не испольуй. Это очень плохо. Тут проверку нужно сделать
         val payment = paymentRepository.findByBookingId(booking.id!!)
 
         return BookingStatusResponse(
@@ -66,6 +71,7 @@ class BookingService(
         )
     }
 
+    // TODO Это все можно заклинкодить. Слишком длинная функция. Сильно дробить по кин коду не надо. Но читать точно должно быть проще чем эта тонна символов. И функция точно не на 10-15 строк здесь, а гораздо более
     @Transactional
     fun cancelBooking(token: String, userId: String): BookingResponse {
         logger.info("Canceling booking with token: $token")

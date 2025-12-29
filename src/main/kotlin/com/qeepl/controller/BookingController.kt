@@ -13,6 +13,7 @@ import org.springframework.http.ResponseEntity
 import org.springframework.security.core.Authentication
 import org.springframework.web.bind.annotation.*
 
+// TODO Аналогично с AdminController
 @RestController
 @RequestMapping("/api/bookings")
 @Tag(name = "Bookings", description = "API для работы с бронированиями")

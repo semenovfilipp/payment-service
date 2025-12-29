@@ -3,6 +3,7 @@ package com.qeepl.dto
 import jakarta.validation.constraints.Min
 import jakarta.validation.constraints.NotBlank
 
+// TODO Нужно обозначить четко в конце DTO. Пример ты видел
 data class BookingRequest(
     @field:NotBlank(message = "User ID is required")
     val userId: String,

@@ -11,6 +11,9 @@ import org.springframework.context.annotation.Configuration
 @Configuration
 class OpenAPIConfig {
 
+//    TODO
+//    Убери хардкод и не
+
     @Bean
     fun customOpenAPI(): OpenAPI {
         return OpenAPI()
@@ -26,6 +29,7 @@ class OpenAPIConfig {
                         - **user1 / password1** (роль: USER)
                         - **user2 / password2** (роль: USER)
 
+//TODO почему такие тесты?
                         ## Тестирование платежей:
                         - Карты, заканчивающиеся на **0000** - всегда отклоняются (FAILED)
                         - Карты, заканчивающиеся на **9999** - статус PENDING (потребуется проверка через 5 минут)

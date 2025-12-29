@@ -25,8 +25,9 @@ class PaymentService(
     private val bookingRepository: BookingRepository,
     private val bookingService: BookingService,
     private val providerFactory: PaymentProviderFactory
-) {
+) : WithLogger{
 
+    // TODO про логгер ты уже видел
     private val logger = LoggerFactory.getLogger(javaClass)
 
     @Transactional
@@ -151,6 +152,7 @@ class PaymentService(
         }
     }
 
+    // TODO че за magic number? Надо где-то выше обозначить если уж делаешь проверку такую
     private fun maskCardNumber(cardNumber: String): String {
         return if (cardNumber.length >= 4) {
             "*".repeat(cardNumber.length - 4) + cardNumber.takeLast(4)
@@ -161,7 +163,7 @@ class PaymentService(
 
     private fun mapToResponse(payment: Payment): PaymentResponse {
         return PaymentResponse(
-            id = payment.id!!,
+            id = payment.id!!, // !! убери
             bookingId = payment.bookingId,
             amount = payment.amount,
             currency = payment.currency,
