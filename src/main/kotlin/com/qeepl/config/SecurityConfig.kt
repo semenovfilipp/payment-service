@@ -1,0 +1,69 @@
+package com.qeepl.config
+
+import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Configuration
+import org.springframework.http.HttpMethod
+import org.springframework.security.config.annotation.web.builders.HttpSecurity
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
+import org.springframework.security.core.userdetails.User
+import org.springframework.security.core.userdetails.UserDetailsService
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder
+import org.springframework.security.crypto.password.PasswordEncoder
+import org.springframework.security.provisioning.InMemoryUserDetailsManager
+import org.springframework.security.web.SecurityFilterChain
+
+@Configuration
+@EnableWebSecurity
+class SecurityConfig {
+
+    @Bean
+    fun securityFilterChain(http: HttpSecurity): SecurityFilterChain {
+        http
+            .csrf { it.disable() }
+            .authorizeHttpRequests { auth ->
+                auth
+                    .requestMatchers(
+                        "/swagger-ui/**",
+                        "/v3/api-docs/**",
+                        "/swagger-ui.html"
+                    ).permitAll()
+                    .requestMatchers(HttpMethod.POST, "/api/bookings").authenticated()
+                    .requestMatchers(HttpMethod.POST, "/api/payments").authenticated()
+                    .requestMatchers(HttpMethod.GET, "/api/bookings/status/**").authenticated()
+                    .requestMatchers(HttpMethod.DELETE, "/api/bookings/**").authenticated()
+                    .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                    .anyRequest().authenticated()
+            }
+            .httpBasic {}
+
+        return http.build()
+    }
+
+    @Bean
+    fun userDetailsService(): UserDetailsService {
+        val admin = User.builder()
+            .username("admin")
+            .password(passwordEncoder().encode("admin123"))
+            .roles("ADMIN", "USER")
+            .build()
+
+        val user1 = User.builder()
+            .username("user1")
+            .password(passwordEncoder().encode("password1"))
+            .roles("USER")
+            .build()
+
+        val user2 = User.builder()
+            .username("user2")
+            .password(passwordEncoder().encode("password2"))
+            .roles("USER")
+            .build()
+
+        return InMemoryUserDetailsManager(admin, user1, user2)
+    }
+
+    @Bean
+    fun passwordEncoder(): PasswordEncoder {
+        return BCryptPasswordEncoder()
+    }
+}

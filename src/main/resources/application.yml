@@ -1,0 +1,30 @@
+spring:
+  application:
+    name: payment-service
+
+  data:
+    mongodb:
+      host: localhost
+      port: 27017
+      database: payment_service
+      username: paymentuser
+      password: paymentpass
+      authentication-database: admin
+
+  security:
+    user:
+      name: admin
+      password: admin123
+      roles: ADMIN
+
+server:
+  port: 8080
+
+logging:
+  level:
+    com.qeepl: DEBUG
+    org.springframework.security: DEBUG
+
+payment:
+  scheduler:
+    fixed-delay: 300000  # 5 минут в миллисекундах
