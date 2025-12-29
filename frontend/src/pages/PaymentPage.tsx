@@ -5,7 +5,7 @@ import { CreditCardOutlined, LockOutlined, CalendarOutlined } from '@ant-design/
 import apiClient from '../services/apiClient';
 
 interface PaymentData {
-  bookingToken: string;
+  token: string;
   cardNumber: string;
   cardHolder: string;
   cvv: string;
