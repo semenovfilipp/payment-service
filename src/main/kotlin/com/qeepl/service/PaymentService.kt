@@ -25,7 +25,7 @@ class PaymentService(
     private val bookingRepository: BookingRepository,
     private val bookingService: BookingService,
     private val providerFactory: PaymentProviderFactory
-) : WithLogger{
+) {
 
     // TODO про логгер ты уже видел
     private val logger = LoggerFactory.getLogger(javaClass)
