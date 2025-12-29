@@ -20,8 +20,6 @@ data class Booking(
 
     val currency: String = "USD",
 
-    val description: String,
-
     val status: BookingStatus = BookingStatus.NEW,
 
     val createdAt: LocalDateTime = LocalDateTime.now(),

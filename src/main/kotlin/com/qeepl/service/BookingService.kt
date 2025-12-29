@@ -1,8 +1,9 @@
 package com.qeepl.service
 
 import com.qeepl.dto.BookingRequestDto
-import com.qeepl.dto.BookingResponse
+import com.qeepl.dto.BookingResponseDto
 import com.qeepl.dto.BookingStatusResponse
+import com.qeepl.dto.toDto
 import com.qeepl.exception.BookingAlreadyPaidException
 import com.qeepl.exception.BookingCanceledException
 import com.qeepl.exception.BookingNotFoundException
@@ -25,7 +26,7 @@ class BookingService(
 ) : WithLogger {
 
     @Transactional
-    fun createBooking(request: BookingRequestDto): BookingResponse {
+    fun createBooking(request: BookingRequestDto): BookingResponseDto {
         logger.info("Creating booking for user: ${request.userId}")
 
         val token = generateToken()
@@ -35,14 +36,13 @@ class BookingService(
             userId = request.userId,
             amount = request.amount,
             currency = request.currency,
-            description = request.description,
             status = BookingStatus.NEW
         )
 
         val savedBooking = bookingRepository.save(booking)
         logger.info("Booking created successfully: ${savedBooking.id}")
 
-        return mapToResponse(savedBooking)
+        return savedBooking.toDto()
     }
 
     fun getBookingStatus(token: String, userId: String): BookingStatusResponse {
@@ -67,7 +67,7 @@ class BookingService(
     }
 
     @Transactional
-    fun cancelBooking(token: String, userId: String): BookingResponse {
+    fun cancelBooking(token: String, userId: String): BookingResponseDto {
         logger.info("Canceling booking with token: $token")
 
         val booking = bookingRepository.findByToken(token)
@@ -93,7 +93,7 @@ class BookingService(
         val savedBooking = bookingRepository.save(canceledBooking)
         logger.info("Booking canceled successfully: ${savedBooking.id}")
 
-        return mapToResponse(savedBooking)
+        return savedBooking.toDto()
     }
 
     fun getBookingByToken(token: String): Booking {
@@ -101,12 +101,12 @@ class BookingService(
             .orElseThrow { BookingNotFoundException("Booking not found with token: $token") }
     }
 
-    fun getAllBookings(): List<BookingResponse> {
-        return bookingRepository.findAll().map { mapToResponse(it) }
+    fun getAllBookings(): List<BookingResponseDto> {
+        return bookingRepository.findAll().map { it.toDto() }
     }
 
-    fun getBookingsByUserId(userId: String): List<BookingResponse> {
-        return bookingRepository.findByUserId(userId).map { mapToResponse(it) }
+    fun getBookingsByUserId(userId: String): List<BookingResponseDto> {
+        return bookingRepository.findByUserId(userId).map { it.toDto() }
     }
 
     @Transactional
@@ -124,18 +124,5 @@ class BookingService(
 
     private fun generateToken(): String {
         return UUID.randomUUID().toString()
-    }
-
-    private fun mapToResponse(booking: Booking): BookingResponse {
-        return BookingResponse(
-            id = booking.id!!,
-            token = booking.token,
-            userId = booking.userId,
-            amount = booking.amount,
-            currency = booking.currency,
-            description = booking.description,
-            status = booking.status,
-            createdAt = booking.createdAt
-        )
     }
 }

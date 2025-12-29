@@ -1,7 +1,7 @@
 package com.qeepl.controller
 
 import com.qeepl.dto.BookingRequestDto
-import com.qeepl.dto.BookingResponse
+import com.qeepl.dto.BookingResponseDto
 import com.qeepl.dto.BookingStatusResponse
 import com.qeepl.service.BookingService
 import io.swagger.v3.oas.annotations.Operation
@@ -29,7 +29,7 @@ class BookingController(
     fun createBooking(
         @Valid @RequestBody request: BookingRequestDto,
         authentication: Authentication
-    ): ResponseEntity<BookingResponse> {
+    ): ResponseEntity<BookingResponseDto> {
         val response = bookingService.createBooking(request)
         return ResponseEntity(response, HttpStatus.CREATED)
     }
@@ -58,7 +58,7 @@ class BookingController(
     fun cancelBooking(
         @PathVariable token: String,
         authentication: Authentication
-    ): ResponseEntity<BookingResponse> {
+    ): ResponseEntity<BookingResponseDto> {
         val userId = getUserId(authentication)
         val response = bookingService.cancelBooking(token, userId)
         return ResponseEntity.ok(response)
@@ -70,7 +70,7 @@ class BookingController(
         description = "Возвращает все бронирования текущего пользователя",
         security = [SecurityRequirement(name = "basicAuth"), SecurityRequirement(name = "bearerAuth")]
     )
-    fun getMyBookings(authentication: Authentication): ResponseEntity<List<BookingResponse>> {
+    fun getMyBookings(authentication: Authentication): ResponseEntity<List<BookingResponseDto>> {
         val userId = getUserId(authentication)
         val bookings = bookingService.getBookingsByUserId(userId)
         return ResponseEntity.ok(bookings)

@@ -14,9 +14,6 @@ data class BookingRequestDto(
     @field:NotBlank(message = "Currency is required")
     val currency: String = "USD",
 
-    @field:NotBlank(message = "Description is required")
-    val description: String,
-
     @field:NotBlank(message = "Country is required")
     val country: String = "US"
 )
@@ -28,7 +25,6 @@ fun Booking.toDto(): BookingResponseDto {
         userId = this.userId,
         amount = this.amount,
         currency = this.currency,
-        description = this.description,
         status = this.status,
         createdAt = this.createdAt
     )

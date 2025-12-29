@@ -18,6 +18,9 @@ import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.security.provisioning.InMemoryUserDetailsManager
 import org.springframework.security.web.SecurityFilterChain
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter
+import org.springframework.web.cors.CorsConfiguration
+import org.springframework.web.cors.CorsConfigurationSource
+import org.springframework.web.cors.UrlBasedCorsConfigurationSource
 
 @Configuration
 @EnableWebSecurity
@@ -29,9 +32,11 @@ class SecurityConfig {
         jwtAuthenticationFilter: JwtAuthenticationFilter
     ): SecurityFilterChain {
         http
+            .cors { it.configurationSource(corsConfigurationSource()) }
             .csrf { it.disable() }
             .authorizeHttpRequests { auth ->
                 auth
+                    .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                     .requestMatchers(
                         "/swagger-ui/**",
                         "/v3/api-docs/**",
@@ -39,7 +44,9 @@ class SecurityConfig {
                         "/api/auth/**"
                     ).permitAll()
                     .requestMatchers(HttpMethod.POST, "/api/bookings").authenticated()
+                    .requestMatchers(HttpMethod.GET, "/api/bookings").authenticated()
                     .requestMatchers(HttpMethod.POST, "/api/payments").authenticated()
+                    .requestMatchers(HttpMethod.GET, "/api/payments").authenticated()
                     .requestMatchers(HttpMethod.GET, "/api/bookings/status/**").authenticated()
                     .requestMatchers(HttpMethod.DELETE, "/api/bookings/**").authenticated()
                     .requestMatchers(HttpMethod.GET, "/api/bookings/my").authenticated()
@@ -52,6 +59,21 @@ class SecurityConfig {
             .httpBasic {}
 
         return http.build()
+    }
+
+    @Bean
+    fun corsConfigurationSource(): CorsConfigurationSource {
+        val configuration = CorsConfiguration()
+        configuration.allowedOrigins = listOf("http://localhost:3000", "http://localhost:3001")
+        configuration.allowedMethods = listOf("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH")
+        configuration.allowedHeaders = listOf("*")
+        configuration.allowCredentials = true
+        configuration.exposedHeaders = listOf("Authorization")
+        configuration.maxAge = 3600L
+
+        val source = UrlBasedCorsConfigurationSource()
+        source.registerCorsConfiguration("/**", configuration)
+        return source
     }
 
     /**
