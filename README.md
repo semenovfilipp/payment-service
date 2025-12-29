@@ -386,6 +386,3 @@ docker-compose up -d
 
 Измените порт в `application.yml` или остановите процесс, использующий порт 8080.
 
-## Лицензия
-
-MIT License

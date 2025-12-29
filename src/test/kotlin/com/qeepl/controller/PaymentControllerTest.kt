@@ -87,7 +87,6 @@ class PaymentControllerTest {
                 userId = "user1",
                 amount = 100.0,
                 currency = "USD",
-                description = "Test payment",
                 status = BookingStatus.NEW
             )
         )
@@ -122,7 +121,6 @@ class PaymentControllerTest {
                 userId = "user1",
                 amount = 100.0,
                 currency = "USD",
-                description = "Test payment",
                 status = BookingStatus.NEW
             )
         )
@@ -212,7 +210,6 @@ class PaymentControllerTest {
                 userId = "user1",
                 amount = 100.0,
                 currency = "USD",
-                description = "Already paid",
                 status = BookingStatus.PAID
             )
         )
@@ -243,7 +240,6 @@ class PaymentControllerTest {
                 userId = "user1",
                 amount = 100.0,
                 currency = "USD",
-                description = "Canceled booking",
                 status = BookingStatus.CANCELED
             )
         )
@@ -274,7 +270,6 @@ class PaymentControllerTest {
                 userId = "user1",
                 amount = 1000.0,
                 currency = "RUB",
-                description = "Russian payment",
                 status = BookingStatus.NEW
             )
         )
@@ -306,7 +301,6 @@ class PaymentControllerTest {
                 userId = "user1",
                 amount = 100.0,
                 currency = "USD",
-                description = "International payment",
                 status = BookingStatus.NEW
             )
         )
@@ -338,7 +332,6 @@ class PaymentControllerTest {
                 userId = "user1",
                 amount = 100.0,
                 currency = "USD",
-                description = "Card masking test",
                 status = BookingStatus.NEW
             )
         )
@@ -384,7 +377,6 @@ class PaymentControllerTest {
                 userId = "admin",
                 amount = 100.0,
                 currency = "USD",
-                description = "Admin payment",
                 status = BookingStatus.NEW
             )
         )

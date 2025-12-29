@@ -16,7 +16,7 @@
                 <include>*</include>
             </includes>
             <excludes>
-                <exclude>*:act-core</exclude>
+                <exclude>*:payment-service</exclude>
             </excludes>
             <outputFileNameMapping>${artifact.artifactId}.${artifact.extension}</outputFileNameMapping>
         </dependencySet>
@@ -24,7 +24,7 @@
             <scope>runtime</scope>
             <outputDirectory>.</outputDirectory>
             <includes>
-                <include>*:act-core</include>
+                <include>*:payment-service</include>
             </includes>
             <outputFileNameMapping>${artifact.artifactId}.${artifact.extension}</outputFileNameMapping>
         </dependencySet>

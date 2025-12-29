@@ -86,8 +86,7 @@ class BookingControllerTest {
         val request = BookingRequestDto(
             userId = "user1",
             amount = 100.0,
-            currency = "USD",
-            description = "Test booking"
+            currency = "USD"
         )
 
         mockMvc.perform(
@@ -111,7 +110,6 @@ class BookingControllerTest {
             userId = "user1",
             amount = 100.0,
             currency = "USD",
-            description = "Test booking"
         )
 
         mockMvc.perform(
@@ -130,7 +128,6 @@ class BookingControllerTest {
                 userId = "user1",
                 amount = 100.0,
                 currency = "USD",
-                description = "Test",
                 status = BookingStatus.PAID
             )
         )
@@ -175,7 +172,6 @@ class BookingControllerTest {
                 userId = "user1",
                 amount = 100.0,
                 currency = "USD",
-                description = "Test",
                 status = BookingStatus.NEW
             )
         )
@@ -195,7 +191,6 @@ class BookingControllerTest {
                 userId = "user1",
                 amount = 100.0,
                 currency = "USD",
-                description = "Test",
                 status = BookingStatus.NEW
             )
         )
@@ -216,7 +211,6 @@ class BookingControllerTest {
                 userId = "user1",
                 amount = 100.0,
                 currency = "USD",
-                description = "Test",
                 status = BookingStatus.PAID
             )
         )
@@ -236,7 +230,6 @@ class BookingControllerTest {
                 userId = "user1",
                 amount = 100.0,
                 currency = "USD",
-                description = "Test",
                 status = BookingStatus.CANCELED
             )
         )
@@ -256,7 +249,6 @@ class BookingControllerTest {
                 userId = "user1",
                 amount = 100.0,
                 currency = "USD",
-                description = "Test",
                 status = BookingStatus.NEW
             )
         )
@@ -276,7 +268,6 @@ class BookingControllerTest {
                 userId = "user1",
                 amount = 100.0,
                 currency = "USD",
-                description = "Booking 1",
                 status = BookingStatus.NEW
             )
         )
@@ -287,7 +278,6 @@ class BookingControllerTest {
                 userId = "user1",
                 amount = 200.0,
                 currency = "USD",
-                description = "Booking 2",
                 status = BookingStatus.PAID
             )
         )
@@ -298,7 +288,6 @@ class BookingControllerTest {
                 userId = "user2",
                 amount = 300.0,
                 currency = "USD",
-                description = "Booking 3",
                 status = BookingStatus.NEW
             )
         )
@@ -350,7 +339,6 @@ class BookingControllerTest {
             userId = "user1",
             amount = -100.0,
             currency = "USD",
-            description = "Test"
         )
 
         mockMvc.perform(
@@ -368,7 +356,6 @@ class BookingControllerTest {
             userId = "user1",
             amount = 100.0,
             currency = "USD",
-            description = "Test with JWT"
         )
 
         mockMvc.perform(
@@ -388,7 +375,6 @@ class BookingControllerTest {
             userId = "user1",
             amount = 100.0,
             currency = "USD",
-            description = "Test"
         )
 
         mockMvc.perform(
@@ -408,7 +394,6 @@ class BookingControllerTest {
                 userId = "user1",
                 amount = 100.0,
                 currency = "USD",
-                description = "JWT test",
                 status = BookingStatus.NEW
             )
         )
@@ -429,7 +414,6 @@ class BookingControllerTest {
                 userId = "user2",
                 amount = 100.0,
                 currency = "USD",
-                description = "User2 booking",
                 status = BookingStatus.NEW
             )
         )
@@ -449,7 +433,6 @@ class BookingControllerTest {
                 userId = "user1",
                 amount = 100.0,
                 currency = "USD",
-                description = "Test",
                 status = BookingStatus.NEW
             )
         )
@@ -470,7 +453,6 @@ class BookingControllerTest {
                 userId = "user1",
                 amount = 100.0,
                 currency = "USD",
-                description = "JWT Booking 1",
                 status = BookingStatus.NEW
             )
         )
@@ -492,7 +474,6 @@ class BookingControllerTest {
                 userId = "admin",
                 amount = 100.0,
                 currency = "USD",
-                description = "Admin booking",
                 status = BookingStatus.NEW
             )
         )

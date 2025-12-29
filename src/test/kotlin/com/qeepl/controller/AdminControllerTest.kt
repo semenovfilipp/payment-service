@@ -64,7 +64,6 @@ class AdminControllerTest {
                 userId = "user1",
                 amount = 100.0,
                 currency = "USD",
-                description = "Test booking 1",
                 status = BookingStatus.NEW
             )
         )
@@ -74,7 +73,6 @@ class AdminControllerTest {
                 userId = "user2",
                 amount = 200.0,
                 currency = "USD",
-                description = "Test booking 2",
                 status = BookingStatus.PAID
             )
         )
@@ -97,7 +95,6 @@ class AdminControllerTest {
                 userId = "user1",
                 amount = 100.0,
                 currency = "USD",
-                description = "Test booking",
                 status = BookingStatus.NEW
             )
         )
@@ -131,7 +128,6 @@ class AdminControllerTest {
                 userId = "user1",
                 amount = 100.0,
                 currency = "USD",
-                description = "User1 booking",
                 status = BookingStatus.NEW
             )
         )
@@ -141,7 +137,6 @@ class AdminControllerTest {
                 userId = "user2",
                 amount = 200.0,
                 currency = "USD",
-                description = "User2 booking",
                 status = BookingStatus.PAID
             )
         )
@@ -163,7 +158,6 @@ class AdminControllerTest {
                 userId = "user1",
                 amount = 100.0,
                 currency = "USD",
-                description = "Test booking",
                 status = BookingStatus.PAID
             )
         )
