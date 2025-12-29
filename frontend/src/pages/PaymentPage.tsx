@@ -20,6 +20,7 @@ const PaymentPage = () => {
   const location = useLocation();
   const token = location.state?.token;
 
+
   useEffect(() => {
     if (token) {
       form.setFieldsValue({ token });
@@ -129,9 +130,9 @@ const PaymentPage = () => {
 
         <Form form={form} layout="vertical" onFinish={onFinish}>
           <Form.Item
-            label="Booking ID"
+            label="Токен регистрации"
             name="token"
-            rules={[{ required: true, message: 'Введите Booking ID' }]}
+            rules={[{ required: true, message: 'Введите Токен регистрации' }]}
           >
             <Input
               placeholder="booking-id-123"

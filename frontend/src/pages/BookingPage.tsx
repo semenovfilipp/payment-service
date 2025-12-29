@@ -31,7 +31,7 @@ const BookingPage = () => {
     try {
       const response = await apiClient.post('/api/bookings', values);
       const bookingId = response.data.token;
-      message.success(`Бронирование создано: ${bookingId}`);
+      message.success(`Токен регистрации: ${bookingId}`);
 
       setTimeout(() => {
         navigate('/payment', { state: { bookingId } });
