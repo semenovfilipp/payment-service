@@ -28,3 +28,7 @@ logging:
 payment:
   scheduler:
     fixed-delay: 300000  # 5 минут в миллисекундах
+
+mongock:
+  change-logs-scan-package: com.qeepl.migration
+  migration-scan-package: com.qeepl.migration
