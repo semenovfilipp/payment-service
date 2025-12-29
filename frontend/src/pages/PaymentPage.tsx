@@ -5,29 +5,33 @@ import { CreditCardOutlined, LockOutlined, CalendarOutlined } from '@ant-design/
 import apiClient from '../services/apiClient';
 
 interface PaymentData {
-  bookingId: string;
+  bookingToken: string;
   cardNumber: string;
+  cardHolder: string;
   cvv: string;
   expiryDate: string;
 }
+
 
 const PaymentPage = () => {
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
   const [paymentStatus, setPaymentStatus] = useState<string | null>(null);
   const location = useLocation();
-  const bookingId = location.state?.bookingId;
+  const token = location.state?.token;
 
   useEffect(() => {
-    if (bookingId) {
-      form.setFieldsValue({ bookingId });
+    if (token) {
+      form.setFieldsValue({ token });
     }
-  }, [bookingId, form]);
+  }, [token, form]);
 
   const fillTestDataSuccess = () => {
     form.setFieldsValue({
-      bookingId: bookingId || 'booking-123',
+      token: token || 'booking-123',
       cardNumber: '4111111111111111',
+          cardHolder: 'IVAN IVANOV',
+
       cvv: '123',
       expiryDate: '12/25',
     });
@@ -35,8 +39,9 @@ const PaymentPage = () => {
 
   const fillTestDataFailed = () => {
     form.setFieldsValue({
-      bookingId: bookingId || 'booking-123',
+      token: token || 'booking-123',
       cardNumber: '4111111111110000',
+      cardHolder: 'IVAN IVANOV',
       cvv: '123',
       expiryDate: '12/25',
     });
@@ -44,8 +49,9 @@ const PaymentPage = () => {
 
   const fillTestDataPending = () => {
     form.setFieldsValue({
-      bookingId: bookingId || 'booking-123',
+      token: token || 'booking-123',
       cardNumber: '4111111111119999',
+      cardHolder: 'IVAN IVANOV',
       cvv: '123',
       expiryDate: '12/25',
     });
@@ -56,8 +62,10 @@ const PaymentPage = () => {
     setPaymentStatus(null);
     try {
       const response = await apiClient.post('/api/payments', {
-        bookingId: values.bookingId,
+        token: values.token,
         cardNumber: values.cardNumber,
+              cardHolder: values.cardHolder,
+
         cvv: values.cvv,
         expiryDate: values.expiryDate,
       });
@@ -122,13 +130,13 @@ const PaymentPage = () => {
         <Form form={form} layout="vertical" onFinish={onFinish}>
           <Form.Item
             label="Booking ID"
-            name="bookingId"
+            name="token"
             rules={[{ required: true, message: 'Введите Booking ID' }]}
           >
             <Input
               placeholder="booking-id-123"
               size="large"
-              disabled={!!bookingId}
+              disabled={!!token}
             />
           </Form.Item>
 
@@ -147,6 +155,18 @@ const PaymentPage = () => {
               size="large"
             />
           </Form.Item>
+
+          <Form.Item
+            label="Имя владельца карты"
+            name="cardHolder"
+            rules={[{ required: true, message: 'Введите имя владельца карты' }]}
+          >
+            <Input
+              placeholder="IVAN IVANOV"
+              size="large"
+            />
+          </Form.Item>
+
 
           <Form.Item
             label="CVV"

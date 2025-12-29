@@ -59,7 +59,6 @@ class AdminControllerSecurityTest {
             userId = "user1",
             amount = 100.0,
             currency = "USD",
-            description = "Test booking",
             status = BookingStatus.NEW
         )
         bookingRepository.save(booking)

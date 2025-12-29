@@ -30,7 +30,7 @@ const BookingPage = () => {
     setLoading(true);
     try {
       const response = await apiClient.post('/api/bookings', values);
-      const bookingId = response.data.id;
+      const bookingId = response.data.token;
       message.success(`Бронирование создано: ${bookingId}`);
 
       setTimeout(() => {
