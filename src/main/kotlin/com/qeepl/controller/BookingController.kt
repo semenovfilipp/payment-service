@@ -1,6 +1,6 @@
 package com.qeepl.controller
 
-import com.qeepl.dto.BookingRequest
+import com.qeepl.dto.BookingRequestDto
 import com.qeepl.dto.BookingResponse
 import com.qeepl.dto.BookingStatusResponse
 import com.qeepl.service.BookingService
@@ -13,7 +13,6 @@ import org.springframework.http.ResponseEntity
 import org.springframework.security.core.Authentication
 import org.springframework.web.bind.annotation.*
 
-// TODO Аналогично с AdminController
 @RestController
 @RequestMapping("/api/bookings")
 @Tag(name = "Bookings", description = "API для работы с бронированиями")
@@ -25,10 +24,10 @@ class BookingController(
     @Operation(
         summary = "Создать бронирование",
         description = "Создает новое бронирование и возвращает токен для оплаты",
-        security = [SecurityRequirement(name = "basicAuth")]
+        security = [SecurityRequirement(name = "basicAuth"), SecurityRequirement(name = "bearerAuth")]
     )
     fun createBooking(
-        @Valid @RequestBody request: BookingRequest,
+        @Valid @RequestBody request: BookingRequestDto,
         authentication: Authentication
     ): ResponseEntity<BookingResponse> {
         val response = bookingService.createBooking(request)
@@ -39,7 +38,7 @@ class BookingController(
     @Operation(
         summary = "Проверить статус бронирования",
         description = "Возвращает текущий статус бронирования и связанного платежа",
-        security = [SecurityRequirement(name = "basicAuth")]
+        security = [SecurityRequirement(name = "basicAuth"), SecurityRequirement(name = "bearerAuth")]
     )
     fun getBookingStatus(
         @PathVariable token: String,
@@ -54,7 +53,7 @@ class BookingController(
     @Operation(
         summary = "Отменить бронирование",
         description = "Отменяет неоплаченное бронирование",
-        security = [SecurityRequirement(name = "basicAuth")]
+        security = [SecurityRequirement(name = "basicAuth"), SecurityRequirement(name = "bearerAuth")]
     )
     fun cancelBooking(
         @PathVariable token: String,
@@ -69,7 +68,7 @@ class BookingController(
     @Operation(
         summary = "Получить свои бронирования",
         description = "Возвращает все бронирования текущего пользователя",
-        security = [SecurityRequirement(name = "basicAuth")]
+        security = [SecurityRequirement(name = "basicAuth"), SecurityRequirement(name = "bearerAuth")]
     )
     fun getMyBookings(authentication: Authentication): ResponseEntity<List<BookingResponse>> {
         val userId = getUserId(authentication)

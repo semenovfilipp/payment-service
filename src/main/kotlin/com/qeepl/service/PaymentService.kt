@@ -14,7 +14,7 @@ import com.qeepl.repository.BookingRepository
 import com.qeepl.repository.PaymentRepository
 import com.qeepl.service.provider.PaymentProvider
 import com.qeepl.service.provider.PaymentProviderFactory
-import org.slf4j.LoggerFactory
+import com.qeepl.utils.WithLogger
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDateTime
@@ -25,10 +25,11 @@ class PaymentService(
     private val bookingRepository: BookingRepository,
     private val bookingService: BookingService,
     private val providerFactory: PaymentProviderFactory
-) {
+) : WithLogger {
 
-    // TODO про логгер ты уже видел
-    private val logger = LoggerFactory.getLogger(javaClass)
+    companion object {
+        private const val CARD_LAST_DIGITS_COUNT = 4
+    }
 
     @Transactional
     fun processPayment(request: PaymentRequest, country: String): PaymentResponse {
@@ -39,7 +40,7 @@ class PaymentService(
 
         validateBookingForPayment(booking)
 
-        if (paymentRepository.findByBookingId(booking.id!!).isPresent) {
+        if (paymentRepository.findByBookingId(booking.id!!) != null) {
             throw PaymentAlreadyExistsException("Payment already exists for this booking")
         }
 
@@ -81,9 +82,7 @@ class PaymentService(
     }
 
     fun getPaymentByBookingId(bookingId: String): PaymentResponse? {
-        return paymentRepository.findByBookingId(bookingId)
-            .map { mapToResponse(it) }
-            .orElse(null)
+        return paymentRepository.findByBookingId(bookingId)?.let { mapToResponse(it) }
     }
 
     @Transactional
@@ -152,10 +151,9 @@ class PaymentService(
         }
     }
 
-    // TODO че за magic number? Надо где-то выше обозначить если уж делаешь проверку такую
     private fun maskCardNumber(cardNumber: String): String {
-        return if (cardNumber.length >= 4) {
-            "*".repeat(cardNumber.length - 4) + cardNumber.takeLast(4)
+        return if (cardNumber.length >= CARD_LAST_DIGITS_COUNT) {
+            "*".repeat(cardNumber.length - CARD_LAST_DIGITS_COUNT) + cardNumber.takeLast(CARD_LAST_DIGITS_COUNT)
         } else {
             cardNumber
         }

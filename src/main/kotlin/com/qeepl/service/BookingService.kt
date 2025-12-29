@@ -1,6 +1,6 @@
 package com.qeepl.service
 
-import com.qeepl.dto.BookingRequest
+import com.qeepl.dto.BookingRequestDto
 import com.qeepl.dto.BookingResponse
 import com.qeepl.dto.BookingStatusResponse
 import com.qeepl.exception.BookingAlreadyPaidException
@@ -11,25 +11,21 @@ import com.qeepl.model.Booking
 import com.qeepl.model.BookingStatus
 import com.qeepl.repository.BookingRepository
 import com.qeepl.repository.PaymentRepository
-import org.slf4j.LoggerFactory
+import com.qeepl.utils.WithLogger
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDateTime
 import java.util.*
 
 
-// TODO Слишком грязный сервис. Тут бы клин код добавить
-// TODO Logger перенеси в отдельный в отдельный интерфейс который ты постаоянно можешь переиспользовать. Вот пример /home/f-semenov/IdeaProjects/act-core/src/main/kotlin/com/activarium/core/utils/WithLogger.kt
 @Service
 class BookingService(
     private val bookingRepository: BookingRepository,
     private val paymentRepository: PaymentRepository
-) {
-
-    private val logger = LoggerFactory.getLogger(javaClass)
+) : WithLogger {
 
     @Transactional
-    fun createBooking(request: BookingRequest): BookingResponse {
+    fun createBooking(request: BookingRequestDto): BookingResponse {
         logger.info("Creating booking for user: ${request.userId}")
 
         val token = generateToken()
@@ -52,7 +48,6 @@ class BookingService(
     fun getBookingStatus(token: String, userId: String): BookingStatusResponse {
         logger.info("Getting booking status for token: $token")
 
-        // TODO Сообщения ошибок ты бы в саму ошибку закинул, а верхнеуровнево передавал бы только агрументы. А то длинный код получается, хотя по сути токен только передал
         val booking = bookingRepository.findByToken(token)
             .orElseThrow { BookingNotFoundException("Booking not found with token: $token") }
 
@@ -60,18 +55,17 @@ class BookingService(
             throw UnauthorizedException("You are not authorized to view this booking")
         }
 
-        // TODO Вот эти знаки !! вообще никогда не испольуй. Это очень плохо. Тут проверку нужно сделать
-        val payment = paymentRepository.findByBookingId(booking.id!!)
+        val bookingId = booking.id ?: throw IllegalStateException("Booking ID cannot be null")
+        val payment = paymentRepository.findByBookingId(bookingId)
 
         return BookingStatusResponse(
-            bookingId = booking.id,
+            bookingId = bookingId,
             bookingStatus = booking.status,
-            paymentStatus = payment.map { it.status }.orElse(null),
-            paymentId = payment.map { it.id }.orElse(null)
+            paymentStatus = payment?.status,
+            paymentId = payment?.id
         )
     }
 
-    // TODO Это все можно заклинкодить. Слишком длинная функция. Сильно дробить по кин коду не надо. Но читать точно должно быть проще чем эта тонна символов. И функция точно не на 10-15 строк здесь, а гораздо более
     @Transactional
     fun cancelBooking(token: String, userId: String): BookingResponse {
         logger.info("Canceling booking with token: $token")

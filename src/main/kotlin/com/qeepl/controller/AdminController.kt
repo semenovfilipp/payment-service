@@ -1,69 +1,64 @@
 package com.qeepl.controller
 
-import com.qeepl.dto.BookingResponse
-import com.qeepl.dto.PaymentResponse
-import com.qeepl.service.BookingService
-import com.qeepl.service.PaymentService
+import com.qeepl.dto.BookingResponseDto
+import com.qeepl.dto.PaymentResponseDto
+import com.qeepl.dto.toDto
+import com.qeepl.dto.toDtoOrNull
+import com.qeepl.repository.BookingRepository
+import com.qeepl.repository.PaymentRepository
 import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
 import io.swagger.v3.oas.annotations.tags.Tag
-import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestMapping
 import org.springframework.web.bind.annotation.RestController
 
-// TODO почему мы возвращаем ResponseEntity а не какие-то toDto мапперы? Вот пример /home/f-semenov/IdeaProjects/act-core/src/main/kotlin/com/activarium/core/endpoints/dto/EventCardDto.kt
 @RestController
 @RequestMapping("/api/admin")
 @Tag(name = "Admin", description = "Административный API (доступен только администраторам)")
 class AdminController(
-    private val bookingService: BookingService,
-    private val paymentService: PaymentService
+    private val bookingRepository: BookingRepository,
+    private val paymentRepository: PaymentRepository
 ) {
 
-    // TODO надо бы тест на каждый эндпоинт сделать
     @GetMapping("/bookings")
     @Operation(
         summary = "Получить все бронирования",
         description = "Возвращает список всех бронирований в системе",
-        security = [SecurityRequirement(name = "basicAuth")]
+        security = [SecurityRequirement(name = "basicAuth"), SecurityRequirement(name = "bearerAuth")]
     )
-    fun getAllBookings(): ResponseEntity<List<BookingResponse>> {
-        val bookings = bookingService.getAllBookings()
-        return ResponseEntity.ok(bookings)
+    fun getAllBookings(): List<BookingResponseDto> {
+        return bookingRepository.findAll().toDto()
     }
 
     @GetMapping("/payments")
     @Operation(
         summary = "Получить все платежи",
         description = "Возвращает список всех платежей в системе",
-        security = [SecurityRequirement(name = "basicAuth")]
+        security = [SecurityRequirement(name = "basicAuth"), SecurityRequirement(name = "bearerAuth")]
     )
-    fun getAllPayments(): ResponseEntity<List<PaymentResponse>> {
-        val payments = paymentService.getAllPayments()
-        return ResponseEntity.ok(payments)
+    fun getAllPayments(): List<PaymentResponseDto> {
+        return paymentRepository.findAll().toDto()
     }
 
     @GetMapping("/bookings/user/{userId}")
     @Operation(
         summary = "Получить бронирования пользователя",
         description = "Возвращает все бронирования конкретного пользователя",
-        security = [SecurityRequirement(name = "basicAuth")]
+        security = [SecurityRequirement(name = "basicAuth"), SecurityRequirement(name = "bearerAuth")]
     )
-    fun getBookingsByUser(@PathVariable userId: String): ResponseEntity<List<BookingResponse>> {
-        val bookings = bookingService.getBookingsByUserId(userId)
-        return ResponseEntity.ok(bookings)
+    fun getBookingsByUser(@PathVariable userId: String): List<BookingResponseDto> {
+        return bookingRepository.findByUserId(userId).toDto()
     }
 
     @GetMapping("/payments/booking/{bookingId}")
     @Operation(
         summary = "Получить платеж по ID бронирования",
         description = "Возвращает платеж, связанный с конкретным бронированием",
-        security = [SecurityRequirement(name = "basicAuth")]
+        security = [SecurityRequirement(name = "basicAuth"), SecurityRequirement(name = "bearerAuth")]
     )
-    fun getPaymentByBooking(@PathVariable bookingId: String): ResponseEntity<PaymentResponse?> {
-        val payment = paymentService.getPaymentByBookingId(bookingId)
-        return ResponseEntity.ok(payment)
+    fun getPaymentByBooking(@PathVariable bookingId: String): PaymentResponseDto? {
+        return paymentRepository.findByBookingId(bookingId).toDtoOrNull()
     }
 }

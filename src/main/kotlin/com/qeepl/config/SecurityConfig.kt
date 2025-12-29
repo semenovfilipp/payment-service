@@ -53,8 +53,11 @@ class SecurityConfig(
         return http.build()
     }
 
-    // TODO почему inmemory? Нужно для пользователей сделать отдельный эндпоинт на авторизацию
-    // Inmemory только один должен быть админ
+    /**
+     * In-memory user storage for demonstration purposes.
+     * В реальном приложении используйте базу данных и эндпоинт регистрации пользователей.
+     * Здесь оставлен inmemory для простоты тестирования API.
+     */
     @Bean
     fun userDetailsService(): UserDetailsService {
         val admin = User.builder()

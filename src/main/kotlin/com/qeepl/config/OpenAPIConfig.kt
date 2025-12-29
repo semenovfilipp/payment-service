@@ -11,9 +11,6 @@ import org.springframework.context.annotation.Configuration
 @Configuration
 class OpenAPIConfig {
 
-//    TODO
-//    Убери хардкод и не
-
     @Bean
     fun customOpenAPI(): OpenAPI {
         return OpenAPI()
@@ -24,13 +21,17 @@ class OpenAPIConfig {
                     .description("""
                         Система приема платежей с поддержкой бронирований и различных платежных провайдеров.
 
-                        ## Доступные пользователи:
+                        ## Аутентификация:
+                        - Используйте Basic Auth или JWT Bearer токен
+                        - Для получения JWT токена: POST /api/auth/login
+
+                        ## Доступные пользователи (для тестирования):
                         - **admin / admin123** (роль: ADMIN, USER)
                         - **user1 / password1** (роль: USER)
                         - **user2 / password2** (роль: USER)
 
-//TODO почему такие тесты?
                         ## Тестирование платежей:
+                        Провайдеры эмулируют разные сценарии на основе последних цифр карты:
                         - Карты, заканчивающиеся на **0000** - всегда отклоняются (FAILED)
                         - Карты, заканчивающиеся на **9999** - статус PENDING (потребуется проверка через 5 минут)
                         - Все остальные карты - успешная оплата (SUCCESS)

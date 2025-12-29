@@ -7,10 +7,13 @@ import io.mongock.api.annotations.ChangeUnit
 import io.mongock.api.annotations.Execution
 import io.mongock.api.annotations.RollbackExecution
 
-// TODO Нормально ли что миграции внутри проекта? Я с монго не работал, но обычно в resources ставят
 /**
  * Initial migration for payment service
  * Creates collections and indexes for bookings and payments
+ *
+ * Note: Mongock миграции находятся в src/main/kotlin а не в resources,
+ * так как это Kotlin код, а не SQL скрипты. Mongock сканирует указанный пакет
+ * и выполняет миграции как обычный Java/Kotlin код с доступом к MongoDatabase API.
  */
 @ChangeUnit(id = "001-initial-schema", order = "001", author = "payment-service")
 class DatabaseChangeLog001 {
