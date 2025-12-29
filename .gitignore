@@ -13,6 +13,8 @@ target/
 *.iml
 *.ipr
 
+./build.sh
+
 ### Eclipse ###
 .apt_generated
 .classpath
@@ -44,4 +46,4 @@ frontend/dist/
 frontend/openapi.json
 frontend/src/api/
 node/
-npm/
+npm/build.sh
