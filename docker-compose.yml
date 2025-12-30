@@ -17,6 +17,57 @@ services:
     networks:
       - payment-network
 
+  backend:
+    container_name: payment-service-backend
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: activarium/payment-service:dev
+    restart: always
+    ports:
+      - "10300:8080"
+    environment:
+      SPRING_DATA_MONGODB_HOST: mongodb
+      SPRING_DATA_MONGODB_PORT: 27017
+      SPRING_DATA_MONGODB_DATABASE: payment_service
+      SPRING_DATA_MONGODB_USERNAME: paymentuser
+      SPRING_DATA_MONGODB_PASSWORD: paymentpass
+      SPRING_DATA_MONGODB_AUTHENTICATION_DATABASE: admin
+    depends_on:
+      - mongodb
+    networks:
+      - payment-network
+
+  frontend:
+    container_name: payment-service-frontend
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: activarium/payment-service-frontend:dev
+    restart: always
+    ports:
+      - "10100:10100"
+    depends_on:
+      - backend
+    networks:
+      - payment-network
+
+  nginx:
+    container_name: payment-service-nginx
+    image: nginx:alpine
+    restart: always
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf
+      - /etc/letsencrypt:/etc/letsencrypt:ro
+    depends_on:
+      - frontend
+      - backend
+    networks:
+      - payment-network
+
 volumes:
   mongodb_data:
     driver: local

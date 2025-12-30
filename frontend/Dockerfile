@@ -21,11 +21,11 @@ FROM nginx:alpine
 # Copy built assets from builder stage
 COPY --from=builder /app/dist /usr/share/nginx/html
 
-# Copy nginx configuration
+# Copy nginx configuration for internal container
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
-# Expose port 80
-EXPOSE 80
+# Expose port 10100
+EXPOSE 10100
 
 # Start nginx
 CMD ["nginx", "-g", "daemon off;"]
