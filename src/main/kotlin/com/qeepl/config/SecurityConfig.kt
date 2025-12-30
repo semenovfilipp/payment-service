@@ -64,7 +64,16 @@ class SecurityConfig {
     @Bean
     fun corsConfigurationSource(): CorsConfigurationSource {
         val configuration = CorsConfiguration()
-        configuration.allowedOrigins = listOf("http://localhost:3000", "http://localhost:3001")
+        configuration.allowedOrigins = listOf(
+            "http://localhost:3000",
+            "http://localhost:3001",
+            "http://localhost:10100",
+            "http://frontend:10100",
+            "http://activarium.online",
+            "https://activarium.online",
+            "http://www.activarium.online",
+            "https://www.activarium.online"
+        )
         configuration.allowedMethods = listOf("GET", "POST", "PUT", "DELETE", "OPTIONS", "PATCH")
         configuration.allowedHeaders = listOf("*")
         configuration.allowCredentials = true
