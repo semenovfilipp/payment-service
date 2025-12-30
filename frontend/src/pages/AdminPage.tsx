@@ -45,8 +45,8 @@ const AdminPage = () => {
     setLoading(true);
     try {
       const [bookingsRes, paymentsRes] = await Promise.all([
-        apiClient.get('/api/admin/bookings'),
-        apiClient.get('/api/admin/payments'),
+        apiClient.get('/admin/bookings'),
+        apiClient.get('/admin/payments'),
       ]);
 
       setBookings(bookingsRes.data);

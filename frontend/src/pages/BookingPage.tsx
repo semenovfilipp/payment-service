@@ -29,7 +29,7 @@ const BookingPage = () => {
   const onFinish = async (values: BookingData) => {
     setLoading(true);
     try {
-      const response = await apiClient.post('/api/bookings', values);
+      const response = await apiClient.post('/bookings', values);
       const bookingId = response.data.token;
       message.success(`Токен регистрации: ${bookingId}`);
 

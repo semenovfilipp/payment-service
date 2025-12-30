@@ -62,7 +62,7 @@ const PaymentPage = () => {
     setLoading(true);
     setPaymentStatus(null);
     try {
-      const response = await apiClient.post('/api/payments', {
+      const response = await apiClient.post('/payments', {
         token: values.token,
         cardNumber: values.cardNumber,
               cardHolder: values.cardHolder,
